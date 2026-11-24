@@ -1,0 +1,38 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Node (frontend also has its own .gitignore)
+node_modules/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# VS Code - keep shared launch/tasks/settings, ignore the rest
+**/.vscode/*
+!**/.vscode/launch.json
+!**/.vscode/tasks.json
+!**/.vscode/settings.json
+!**/.vscode/extensions.json
+
+# Visual Studio / Rider
+.vs/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
