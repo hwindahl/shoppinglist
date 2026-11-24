@@ -8,7 +8,7 @@
             "name": "API",
             "type": "dotnet",
             "request": "launch",
-            "projectPath": "${workspaceFolder}/api/api.csproj"
+            "projectPath": "${workspaceFolder}/api/ShoppingList.Api/ShoppingList.Api.csproj"
         }
     ]
 }
