@@ -1,6 +1,31 @@
 @api_HostAddress = http://localhost:5085
 
-GET {{api_HostAddress}}/weatherforecast/
+### List all items
+GET {{api_HostAddress}}/items
 Accept: application/json
 
-###
+### Create an item
+# @name createItem
+POST {{api_HostAddress}}/items
+Content-Type: application/json
+
+{
+  "name": "Milk",
+  "quantity": 2
+}
+
+### Get the created item
+GET {{api_HostAddress}}/items/{{createItem.response.body.$.id}}
+Accept: application/json
+
+### Update the created item
+PUT {{api_HostAddress}}/items/{{createItem.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "name": "Oat milk",
+  "quantity": 3
+}
+
+### Delete the created item
+DELETE {{api_HostAddress}}/items/{{createItem.response.body.$.id}}
