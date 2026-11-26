@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
@@ -20,23 +19,15 @@ builder.Services.AddIdentityApiEndpoints<IdentityUser>()
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ShoppingListDbContext>();
 builder.Services.AddAuthorization();
+builder.Services.AddLoginRateLimiting();
 
 var app = builder.Build();
 
 // ASP.NET Core Identity
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapGroup("/auth").MapIdentityApi<IdentityUser>();
-app.MapPost("/auth/logout", async (SignInManager<IdentityUser> signIn) =>
-{
-    await signIn.SignOutAsync();
-    return Results.NoContent();
-}).RequireAuthorization();
-app.MapGet("/auth/me", (ClaimsPrincipal user) => new
-{
-    Email = user.Identity!.Name,
-    Roles = user.FindAll(ClaimTypes.Role).Select(c => c.Value).ToArray(),
-}).RequireAuthorization();
+app.UseRateLimiter();
+app.MapAuthEndpoints();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -45,7 +36,7 @@ if (app.Environment.IsDevelopment())
     using (var scope = app.Services.CreateScope())
     {
         await scope.ServiceProvider.GetRequiredService<ShoppingListDbContext>().Database.MigrateAsync();
-        await SeedUsersAndRoles.SeedAsync(scope.ServiceProvider, app.Configuration);
+        await DevelopmentUsersAndRoles.SeedAsync(scope.ServiceProvider, app.Configuration);
     }
 
     app.MapOpenApi();
