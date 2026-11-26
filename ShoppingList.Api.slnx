@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/api/">
+    <Project Path="api/ShoppingList.Api.Tests/ShoppingList.Api.Tests.csproj" />
     <Project Path="api/ShoppingList.Api/ShoppingList.Api.csproj" />
   </Folder>
 </Solution>

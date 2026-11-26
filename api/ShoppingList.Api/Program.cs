@@ -20,6 +20,7 @@ builder.Services.AddIdentityApiEndpoints<IdentityUser>()
     .AddEntityFrameworkStores<ShoppingListDbContext>();
 builder.Services.AddAuthorization();
 builder.Services.AddLoginRateLimiting();
+builder.Services.AddLogoutInvalidatesSessions();
 
 var app = builder.Build();
 

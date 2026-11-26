@@ -12,6 +12,9 @@ frontend appen skapades utan framework
 
 Scalar is used for development only, to be able to test the endpoints
 
+Integration tests - run them in CI/CD
+
+
 ## How To use
 - run docker compose
 - set admin password before starting the app
@@ -31,6 +34,8 @@ Scalar is used for development only, to be able to test the endpoints
 - Frontend validation: Mosly for user experience, since the frontend isn't securable anyway.
     - Hiding functionality for admin roles is cosmetic only, the real security check is happening in the API.
 - API validation: Uses SQL parameters to prevent SQL injection attacks. The database has the same field length limits. 
+- The API invalidates the session on the server on logout, and it validates the auth cookies security stamp on each request. This to prevent the cookie to be used by another user on a shared computer.
+- Integration tests
 
 ## TODO
 - checking admin on client - could it be altered?

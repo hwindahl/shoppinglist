@@ -22,9 +22,10 @@ public static class AuthEndpoints
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-            // At most 5 login attempts per minute per client IP. This complements
-            // Identity's per-account lockout, which doesn't stop one client from
-            // trying a password against many accounts.
+            // At most 5 login attempts per minute per client IP (configurable via
+            // RateLimiting:Login:PermitLimit, e.g. raised in integration tests). This
+            // complements Identity's per-account lockout, which doesn't stop one client
+            // from trying a password against many accounts.
             // Note: behind a reverse proxy, configure ForwardedHeaders so that
             // RemoteIpAddress is the real client and not the proxy.
             options.AddPolicy(LoginRateLimitPolicy, httpContext =>
@@ -32,7 +33,8 @@ public static class AuthEndpoints
                     httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                     _ => new FixedWindowRateLimiterOptions
                     {
-                        PermitLimit = 5,
+                        PermitLimit = httpContext.RequestServices.GetRequiredService<IConfiguration>()
+                            .GetValue("RateLimiting:Login:PermitLimit", 5),
                         Window = TimeSpan.FromMinutes(1),
                         QueueLimit = 0,
                     }));
@@ -47,6 +49,17 @@ public static class AuthEndpoints
                 return ValueTask.CompletedTask;
             };
         });
+    }
+
+    /// <summary>
+    /// Validates the auth cookie's security stamp against the database on every request
+    /// (default: every 30 minutes), so a logout takes effect immediately for all copies
+    /// of the user's cookies. Costs one user lookup per authenticated request.
+    /// </summary>
+    public static IServiceCollection AddLogoutInvalidatesSessions(this IServiceCollection services)
+    {
+        return services.Configure<SecurityStampValidatorOptions>(options =>
+            options.ValidationInterval = TimeSpan.Zero);
     }
 
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
@@ -86,8 +99,19 @@ public static class AuthEndpoints
             statusCode: StatusCodes.Status401Unauthorized);
     }
 
-    private static async Task<NoContent> Logout(SignInManager<IdentityUser> signInManager)
+    private static async Task<NoContent> Logout(
+        ClaimsPrincipal principal, SignInManager<IdentityUser> signInManager)
     {
+        // Changing the security stamp invalidates every cookie issued to this user
+        // (including copies of the current one), since cookies are validated against
+        // the stamp on each request (see AddLogoutInvalidatesSessions). SignOutAsync
+        // alone only asks the browser to delete its cookie.
+        var user = await signInManager.UserManager.GetUserAsync(principal);
+        if (user is not null)
+        {
+            await signInManager.UserManager.UpdateSecurityStampAsync(user);
+        }
+
         await signInManager.SignOutAsync();
         return TypedResults.NoContent();
     }
