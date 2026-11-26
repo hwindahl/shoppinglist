@@ -21,9 +21,9 @@ export function ItemForm({ initial, submitLabel, onSubmit }: Props) {
         }
       }}
     >
-      <input aria-label="Namn" value={name} onChange={(e) => setName(e.target.value)}
+      <input aria-label="Name" value={name} onChange={(e) => setName(e.target.value)}
         required maxLength={200} pattern=".*\S.*" />
-      <input aria-label="Antal" type="number" min={1} step={1} required
+      <input aria-label="Quantity" type="number" min={1} step={1} required
         value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} />
       <button type="submit">{submitLabel}</button>
     </form>

@@ -1,11 +1,20 @@
 export type Item = { id: string; name: string; quantity: number }
 export type ItemRequest = { name: string; quantity: number}
 
+/** Thrown when the API says the user is not logged in (anymore). */
+export class UnauthorizedError extends Error {
+  constructor() {
+    super('You are not logged in')
+  }
+}
+
 async function request<T>(path = '', init?: RequestInit): Promise<T> {
     const response = await fetch(`/api/items${path}`, {
         ...init,
         headers: { 'Content-Type': 'application/json' },
         })
+        if (response.status === 401) throw new UnauthorizedError()
+        if (response.status === 403) throw new Error('You do not have permission to do this')
         if (!response.ok) throw new Error(`API call failed: (${response.status})`)
             return response.status === 204 ? (undefined as T) : response.json()
 }

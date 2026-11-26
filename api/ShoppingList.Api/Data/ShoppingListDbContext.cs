@@ -1,14 +1,17 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ShoppingList.Api.Models;
 
 namespace ShoppingList.Api.Data;
 
-public class ShoppingListDbContext(DbContextOptions<ShoppingListDbContext> options) : DbContext(options)
+public class ShoppingListDbContext(DbContextOptions<ShoppingListDbContext> options) : IdentityDbContext<IdentityUser>(options)
 {
     public DbSet<Item> Items => Set<Item>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.Entity<Item>(item =>
         {
             item.HasKey(i => i.Id);
