@@ -15,7 +15,12 @@ dotnet user-secrets init
 dotnet user-secrets set "Seed:AdminPassword" "<pwd>"
 dotnet user-secrets set "Seed:UserPassword" "<pwd>"
 
+# run the integration tests
+cd api/ShoppingList.Api.Tests
+dotnet test
+
 # start API
+cd api/ShoppingList.Api
 dotnet run
 
 # start frontend
