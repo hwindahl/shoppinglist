@@ -1,5 +1,5 @@
 # ShoppingList
-Demo app for a simple shopping list. It contains an API (.NET 10) to serve data from a SQL database and frontend (React + TypeScript) to show and manage the data. It requires login to see the data and a separate admin role to change the data.
+Demo app for a simple shopping list. It contains an API (.NET 10) to serve data from a SQL database and frontend (React + TypeScript + Pico CSS) to show and manage the data. It requires login to see the data and a separate admin role to change the data.
 
 For authentication and authorization, ASP.NET Core Identity is used. Database access uses Entity Framework.
 

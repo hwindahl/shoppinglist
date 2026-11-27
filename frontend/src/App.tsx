@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import "./App.css";
 import { getCurrentUser, login, logout, type User } from "./api/auth";
 import { createItem, deleteItem, getItems, updateItem, UnauthorizedError, type Item } from "./api/items";
 import { ItemForm } from "./components/ItemForm";
@@ -78,66 +77,78 @@ function App() {
   }
 
   return (
-    <>
-      <main id="">
-        <h1>Shopping List</h1>
-
-        {user === undefined && <p>Loading…</p>}
-
-        {user === null && <LoginForm onLogin={handleLogin} />}
-
+    <main className="container">
+      <nav>
+        <ul>
+          <li><h1>Shopping List</h1></li>
+        </ul>
         {user && (
-          <>
-            <p>
-              Logged in as {user.email}
-              {isAdmin && " (admin)"}{" "}
-              <button onClick={handleLogout}>Log out</button>
-            </p>
+          <ul>
+            <li>{user.email}{isAdmin && " (admin)"}</li>
+            <li><button className="secondary outline" onClick={handleLogout}>Log out</button></li>
+          </ul>
+        )}
+      </nav>
 
-            {isAdmin && (
-              <ItemForm submitLabel="Create new" onSubmit={(item) => run(() => createItem(item))} />
-            )}
+      {error && <p role="alert"><mark>{error}</mark></p>}
 
-            <ul>
+      {user === undefined && <p aria-busy="true">Loading…</p>}
+
+      {user === null && <LoginForm onLogin={handleLogin} />}
+
+      {user && (
+        <>
+          {isAdmin && (
+            <ItemForm submitLabel="Add" onSubmit={(item) => run(() => createItem(item))} />
+          )}
+
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                {isAdmin && <th></th>}
+              </tr>
+            </thead>
+            <tbody>
               {items.map((item) => (
-                <li key={item.id}>
+                <tr key={item.id}>
                   {editingId === item.id ? (
-                    <>
+                    <td colSpan={3}>
                       <ItemForm
                         initial={item}
                         submitLabel="Save"
+                        onCancel={() => setEditingId(null)}
                         onSubmit={async (changes) => {
                           const ok = await run(() => updateItem(item.id, changes));
                           if (ok) setEditingId(null);
                           return ok;
                         }}
                       />
-                      <button onClick={() => setEditingId(null)}>Cancel</button>
-                    </>
+                    </td>
                   ) : (
                     <>
-                      {item.name} ({item.quantity})
+                      <td>{item.name}</td>
+                      <td>{item.quantity}</td>
                       {isAdmin && (
-                        <>
-                          <button onClick={() => setEditingId(item.id)}>Edit</button>
-                          <button onClick={() => run(() => deleteItem(item.id))}>
-                            Delete
-                          </button>
-                        </>
+                        <td>
+                          <div role="group">
+                            <button className="secondary outline" onClick={() => setEditingId(item.id)}>Edit</button>
+                            <button className="secondary outline" onClick={() => run(() => deleteItem(item.id))}>
+                              Delete
+                            </button>
+                          </div>
+                        </td>
                       )}
                     </>
                   )}
-                </li>
+                </tr>
               ))}
-            </ul>
-          </>
-        )}
-
-        {error && <p role="alert">{error}</p>}
-      </main>
-
-      <section id="spacer"></section>
-    </>
+            </tbody>
+          </table>
+        </>
+      )}
+    </main>
   );
 }
 
