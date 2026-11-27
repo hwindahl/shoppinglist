@@ -172,9 +172,15 @@ public class AuthTests
     {
         // Simulates a stolen or copied cookie: the client keeps the raw cookie and
         // sends it again after logging out. Logout must invalidate it on the server,
-        // not just ask the browser to delete it.
+        // not just ask the browser to delete it. That happens at the cookie's next
+        // security stamp validation, so this API instance gets a clock the test can
+        // move forward instead of waiting for the validation interval.
+        var clock = new AdjustableClock();
+        await using var api = TestEnvironment.Api.WithWebHostBuilder(builder =>
+            builder.ConfigureServices(services => services.Configure<SecurityStampValidatorOptions>(
+                options => options.TimeProvider = clock)));
         var user = await CreateUserAsync();
-        var client = TestEnvironment.Api.CreateClient(new() { HandleCookies = false });
+        var client = api.CreateClient(new() { HandleCookies = false });
         var login = await client.PostAsJsonAsync("/auth/login", new { user.Email, user.Password });
         var sessionCookie = login.Headers.GetValues("Set-Cookie").Single().Split(';')[0];
 
@@ -183,6 +189,12 @@ public class AuthTests
 
         var logout = await client.SendAsync(WithCookie(HttpMethod.Post, "/auth/logout", sessionCookie));
         Assert.That(logout.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
+
+        // Known trade-off: until the next validation, the copied cookie still works.
+        Assert.That((await client.SendAsync(WithCookie(HttpMethod.Get, "/auth/me", sessionCookie))).StatusCode,
+            Is.EqualTo(HttpStatusCode.OK), "The cookie is only re-validated after the interval.");
+
+        clock.Advance(AuthEndpoints.SecurityStampValidationInterval + TimeSpan.FromSeconds(1));
 
         Assert.That((await client.SendAsync(WithCookie(HttpMethod.Get, "/auth/me", sessionCookie))).StatusCode,
             Is.EqualTo(HttpStatusCode.Unauthorized), "The copied cookie must not work after logout.");
@@ -284,6 +296,16 @@ public class AuthTests
         Assert.That(result.Succeeded, Is.True, string.Join(", ", result.Errors.Select(e => e.Description)));
 
         return user;
+    }
+
+    /// <summary>The system clock plus an offset that a test can move forward.</summary>
+    private sealed class AdjustableClock : TimeProvider
+    {
+        private TimeSpan _offset;
+
+        public void Advance(TimeSpan by) => _offset += by;
+
+        public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + _offset;
     }
 
     private static HttpRequestMessage WithCookie(HttpMethod method, string url, string cookie)

@@ -52,14 +52,22 @@ public static class AuthEndpoints
     }
 
     /// <summary>
-    /// Validates the auth cookie's security stamp against the database on every request
-    /// (default: every 30 minutes), so a logout takes effect immediately for all copies
-    /// of the user's cookies. Costs one user lookup per authenticated request.
+    /// How often an auth cookie's security stamp is checked against the database.
+    /// A trade-off: a logout (or role change) takes up to this long to affect other
+    /// copies of the user's cookies, but each user costs at most one extra database
+    /// lookup per interval instead of one per request.
+    /// </summary>
+    public static readonly TimeSpan SecurityStampValidationInterval = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Validates the auth cookie's security stamp every <see cref="SecurityStampValidationInterval"/>
+    /// (Identity's default is 30 minutes), so a logout soon invalidates all copies of the
+    /// user's cookies.
     /// </summary>
     public static IServiceCollection AddLogoutInvalidatesSessions(this IServiceCollection services)
     {
         return services.Configure<SecurityStampValidatorOptions>(options =>
-            options.ValidationInterval = TimeSpan.Zero);
+            options.ValidationInterval = SecurityStampValidationInterval);
     }
 
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
@@ -103,9 +111,9 @@ public static class AuthEndpoints
         ClaimsPrincipal principal, SignInManager<IdentityUser> signInManager)
     {
         // Changing the security stamp invalidates every cookie issued to this user
-        // (including copies of the current one), since cookies are validated against
-        // the stamp on each request (see AddLogoutInvalidatesSessions). SignOutAsync
-        // alone only asks the browser to delete its cookie.
+        // (including copies of the current one) at their next stamp validation, within
+        // SecurityStampValidationInterval (see AddLogoutInvalidatesSessions).
+        // SignOutAsync alone only asks the browser to delete its cookie.
         var user = await signInManager.UserManager.GetUserAsync(principal);
         if (user is not null)
         {
