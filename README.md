@@ -25,11 +25,10 @@ npm run dev
 ```
 
 ## Development
-Running with the ASPNETCORE_ENVIRONMENT set to "Development":
+- Run in development mode by setting ASPNETCORE_ENVIRONMENT to "Development"
 - Handles Entity Framework migrations and the seeding of regular and admin user to the database during startup
 - Includes Scalar for API debugging
-
-It contains a project for integrations tests that spins up the database in a testcontainer and runs the api, asserting all auth endpoints and validation rules. For a production envrionment, include them in CI/CD workflows.
+- Contains a project for integrations tests that spins up the database in a testcontainer and runs the api, asserting all auth endpoints and validation rules. For a production envrionment, include them in CI/CD workflows.
 
 ## Security
 - Using ASP.NET Core Identity with users and passwords (hashed) in the database. 
