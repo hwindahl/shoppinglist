@@ -1,4 +1,19 @@
 /* Small adjustments on top of Pico */
+
+/* Pico scales text up to 131% on wide screens; keep the normal size. */
+:root {
+  --pico-font-size: 100%;
+}
+
+/* A shopping list doesn't need the full screen width */
+main.container {
+  max-width: 48rem;
+}
+
+[role="alert"] {
+  color: var(--pico-del-color);
+}
+
 nav {
   flex-wrap: wrap;
 }
@@ -26,4 +41,10 @@ td:has(> [role="group"]) {
 
 input[type="number"] {
   max-width: 6rem;
+}
+
+/* Login form: a narrow, centered card */
+.login {
+  max-width: 24rem;
+  margin: 2rem auto;
 }
