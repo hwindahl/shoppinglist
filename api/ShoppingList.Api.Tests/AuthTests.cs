@@ -2,8 +2,10 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -176,9 +178,7 @@ public class AuthTests
         // security stamp validation, so this API instance gets a clock the test can
         // move forward instead of waiting for the validation interval.
         var clock = new AdjustableClock();
-        await using var api = TestEnvironment.Api.WithWebHostBuilder(builder =>
-            builder.ConfigureServices(services => services.Configure<SecurityStampValidatorOptions>(
-                options => options.TimeProvider = clock)));
+        await using var api = CreateApiWithClock(clock);
         var user = await CreateUserAsync();
         var client = api.CreateClient(new() { HandleCookies = false });
         var login = await client.PostAsJsonAsync("/auth/login", new { user.Email, user.Password });
@@ -198,6 +198,65 @@ public class AuthTests
 
         Assert.That((await client.SendAsync(WithCookie(HttpMethod.Get, "/auth/me", sessionCookie))).StatusCode,
             Is.EqualTo(HttpStatusCode.Unauthorized), "The copied cookie must not work after logout.");
+    }
+
+    // ---- Session lifetime --------------------------------------------------
+
+    /// <summary>
+    /// How long a session may be idle before the user has to log in again. Only used by
+    /// these tests; the API decides the actual value (Identity's default is 14 days).
+    /// </summary>
+    private static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(30);
+
+    [Test]
+    public async Task Login_cookie_is_a_session_cookie_that_ends_when_the_browser_closes()
+    {
+        // A cookie without Expires or Max-Age is deleted by the browser when it closes,
+        // so the next person on a shared computer isn't logged in as this user.
+        var user = await CreateUserAsync();
+        var client = await TestEnvironment.Api.CreateClientAsync();
+
+        var response = await client.PostAsJsonAsync("/auth/login", new { user.Email, user.Password });
+
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+        var cookie = response.Headers.GetValues("Set-Cookie").Single();
+        Assert.That(cookie, Does.Not.Contain("expires=").IgnoreCase.And.Not.Contain("max-age=").IgnoreCase);
+    }
+
+    [Test]
+    public async Task Session_ends_after_being_idle_longer_than_the_idle_timeout()
+    {
+        var clock = new AdjustableClock();
+        await using var api = CreateApiWithClock(clock);
+        var user = await CreateUserAsync();
+        var client = api.CreateClient();
+        await client.PostAsJsonAsync("/auth/login", new { user.Email, user.Password });
+        Assert.That((await client.GetAsync("/auth/me")).StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+        clock.Advance(IdleTimeout + TimeSpan.FromMinutes(1));
+
+        Assert.That((await client.GetAsync("/auth/me")).StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized),
+            "The session should have ended after being idle.");
+    }
+
+    [Test]
+    public async Task Session_stays_alive_while_the_user_is_active()
+    {
+        // Sliding expiration: requests renew the cookie, so an active user is never
+        // logged out by the idle timeout, even long after the timeout has passed in total.
+        var clock = new AdjustableClock();
+        await using var api = CreateApiWithClock(clock);
+        var user = await CreateUserAsync();
+        var client = api.CreateClient();
+        await client.PostAsJsonAsync("/auth/login", new { user.Email, user.Password });
+
+        var step = IdleTimeout * 2 / 3;
+        for (var elapsed = step; elapsed <= IdleTimeout * 4; elapsed += step)
+        {
+            clock.Advance(step);
+            Assert.That((await client.GetAsync("/auth/me")).StatusCode, Is.EqualTo(HttpStatusCode.OK),
+                $"The session should still be active after {elapsed.TotalMinutes} minutes of activity.");
+        }
     }
 
     [Test]
@@ -297,6 +356,18 @@ public class AuthTests
 
         return user;
     }
+
+    /// <summary>
+    /// A separate API instance where the auth cookie's expiry and its security stamp
+    /// validation use <paramref name="clock"/>, so tests can move time forward instead of waiting.
+    /// </summary>
+    private static WebApplicationFactory<Program> CreateApiWithClock(TimeProvider clock) =>
+        TestEnvironment.Api.WithWebHostBuilder(builder => builder.ConfigureServices(services =>
+        {
+            services.Configure<SecurityStampValidatorOptions>(options => options.TimeProvider = clock);
+            services.Configure<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme,
+                options => options.TimeProvider = clock);
+        }));
 
     /// <summary>The system clock plus an offset that a test can move forward.</summary>
     private sealed class AdjustableClock : TimeProvider

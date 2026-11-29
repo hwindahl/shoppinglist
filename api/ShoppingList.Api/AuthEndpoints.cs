@@ -95,7 +95,7 @@ public static class AuthEndpoints
         // Signs in with the Identity application cookie. lockoutOnFailure locks the
         // account for 5 minutes after 5 failed attempts (Identity defaults).
         var result = await signInManager.PasswordSignInAsync(
-            request.Email.Trim(), request.Password, isPersistent: true, lockoutOnFailure: true);
+            request.Email.Trim(), request.Password, isPersistent: false, lockoutOnFailure: true);
 
         if (result.Succeeded)
         {

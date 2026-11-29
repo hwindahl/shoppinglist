@@ -21,6 +21,11 @@ builder.Services.AddIdentityApiEndpoints<IdentityUser>()
 builder.Services.AddAuthorization();
 builder.Services.AddLoginRateLimiting();
 builder.Services.AddLogoutInvalidatesSessions();
+builder.Services.ConfigureApplicationCookie( p =>
+{
+   p.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+   p.SlidingExpiration = true; 
+});
 
 var app = builder.Build();
 

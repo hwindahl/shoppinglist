@@ -41,6 +41,7 @@ npm run dev
     - Rate limiting for large amounts of login attempts to different users. If the application is put behind a reverse proxy, it should forward "ForwaredHeaders". 
     - Brute force attack prevention for one login: the account is locked for 5 minutes after 5 failed logins.
     - For this demo, account registration is turned off since it does not contain any email validation. The same goes for token refresh, password reset and 2FA.
+    - A session cookie is used for the authentication and expires after 30 minutes of inactivity.
 - It is important to keep track of all package dedependecies, make sure they are updated to its latest versions and that packages has no known  vulnabilites. .NET 11 has been released but staying with .NET 10 for now.
 - Frontend validation: Mostly for user experience, since the frontend isn't completly securable anyway.
     - Hiding functionality for admin roles is cosmetic only, the real security check is happening in the API.
