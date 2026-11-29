@@ -58,6 +58,9 @@ npm run dev
     - If possible, restrict network access to the database for the API only so that is not publicly accessible over the Internet
     - For the database, don't use the SA or another user with db_owner, dbmanager or loginmanager roles, set up a new user with db_reader and db_writer roles only.
     - Run the API as an identity with RBAC implemented to only allow access to the database.
+    - Use separate environments for test and production
+    - Keep OS and tools updated
+    - Protect adminstration interfaces
 - Add paging to /items
 - Implement access and data change logging
 - Implement vulnerability scanning on the repository and set up routines to check them.
