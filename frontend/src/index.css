@@ -43,8 +43,8 @@ input[type="number"] {
   max-width: 6rem;
 }
 
-/* Login form: a narrow, centered card */
+/* Login form: a narrow card, left-aligned under the page title */
 .login {
   max-width: 24rem;
-  margin: 2rem auto;
+  margin: 2rem 0;
 }
