@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using ShoppingList.Api.Models;
+using ShoppingList.Application;
+using ShoppingList.Domain;
 
-namespace ShoppingList.Api.Data;
+namespace ShoppingList.Infrastructure;
 
 public class ItemRepository(ShoppingListDbContext db) : IItemRepository
 {
@@ -11,28 +12,21 @@ public class ItemRepository(ShoppingListDbContext db) : IItemRepository
     public Task<Item?> GetAsync(Guid id, CancellationToken cancellationToken = default) =>
         db.Items.AsNoTracking().FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
 
-    public async Task<Item> AddAsync(string name, int quantity, CancellationToken cancellationToken = default)
+    public async Task AddAsync(Item item, CancellationToken cancellationToken = default)
     {
-        var item = new Item { Id = Guid.NewGuid(), Name = name, Quantity = quantity };
         db.Items.Add(item);
         await db.SaveChangesAsync(cancellationToken);
-        return item;
     }
 
-    public async Task<Item?> UpdateAsync(Guid id, string name, int quantity, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(Item item, CancellationToken cancellationToken = default)
     {
-        var item = await db.Items.FindAsync([id], cancellationToken);
-        if (item is null)
-        {
-            return null;
-        }
-
-        item.Name = name;
-        item.Quantity = quantity;
+        db.Items.Update(item);        
         await db.SaveChangesAsync(cancellationToken);
-        return item;
     }
 
     public async Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
         await db.Items.Where(i => i.Id == id).ExecuteDeleteAsync(cancellationToken) > 0;
+
+    public Task<Item?> FindByNameAsync(string name, CancellationToken cancellationToken = default) 
+        => db.Items.FirstOrDefaultAsync(p => p.Name == name, cancellationToken);
 }

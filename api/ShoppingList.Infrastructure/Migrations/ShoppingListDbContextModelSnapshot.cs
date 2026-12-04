@@ -3,20 +3,17 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using ShoppingList.Api.Data;
+using ShoppingList.Infrastructure;
 
 #nullable disable
 
-namespace ShoppingList.Api.Data.Migrations
+namespace ShoppingList.Infrastructure.Migrations
 {
     [DbContext(typeof(ShoppingListDbContext))]
-    [Migration("20261125082935_AddIdentity")]
-    partial class AddIdentity
+    partial class ShoppingListDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -223,7 +220,7 @@ namespace ShoppingList.Api.Data.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("ShoppingList.Api.Models.Item", b =>
+            modelBuilder.Entity("ShoppingList.Domain.Item", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()

@@ -1,9 +1,9 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using ShoppingList.Api.Models;
+using ShoppingList.Domain;
 
-namespace ShoppingList.Api.Data;
+namespace ShoppingList.Infrastructure;
 
 public class ShoppingListDbContext(DbContextOptions<ShoppingListDbContext> options) : IdentityDbContext<IdentityUser>(options)
 {

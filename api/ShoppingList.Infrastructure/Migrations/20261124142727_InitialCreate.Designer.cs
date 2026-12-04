@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-using ShoppingList.Api.Data;
+using ShoppingList.Infrastructure;
 
 #nullable disable
 
-namespace ShoppingList.Api.Data.Migrations
+namespace ShoppingList.Infrastructure.Migrations
 {
     [DbContext(typeof(ShoppingListDbContext))]
     [Migration("20261124142727_InitialCreate")]
@@ -25,7 +25,7 @@ namespace ShoppingList.Api.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("ShoppingList.Api.Models.Item", b =>
+            modelBuilder.Entity("ShoppingList.Domain.Item", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
